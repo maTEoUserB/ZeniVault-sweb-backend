@@ -1,4 +1,4 @@
-FROM openjdk:21-ea-21-jdk AS build
+FROM openjdk:17-jdk-alpine AS build
 WORKDIR /app
 COPY pom.xml .
 COPY src src
@@ -10,7 +10,7 @@ RUN chmod +x ./mvnw
 RUN ./mvnw clean package -DskipTests
 
 
-FROM openjdk:21-ea-21-jdk
+FROM openjdk:17-jdk-alpine
 VOLUME /tmp
 
 COPY --from=build /app/target/*.jar app.jar
