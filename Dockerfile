@@ -6,7 +6,7 @@ COPY src src
 
 RUN mvn clean package -DskipTests
 
-FROM openjdk:23-ea-23-jdk
+FROM openjdk:21-ea-23-jdk
 VOLUME /tmp
 
 COPY --from=build /app/target/*.jar app.jar
