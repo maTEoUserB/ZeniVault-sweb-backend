@@ -1,4 +1,4 @@
-FROM openjdk:21-jdk AS build
+FROM openjdk:23-ea-23-jdk AS build
 WORKDIR /app
 COPY pom.xml .
 COPY src src
@@ -9,8 +9,7 @@ COPY .mvn .mvn
 RUN chmod +x ./mvnw
 RUN ./mvnw clean package -DskipTests
 
-
-FROM openjdk:21-jdk
+FROM openjdk:23-ea-23-jdk
 VOLUME /tmp
 
 COPY --from=build /app/target/*.jar app.jar
