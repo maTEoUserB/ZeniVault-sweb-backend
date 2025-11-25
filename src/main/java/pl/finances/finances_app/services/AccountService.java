@@ -1,6 +1,7 @@
 package pl.finances.finances_app.services;
 
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -30,6 +31,7 @@ public class AccountService {
     private final ObligationService obligationService;
     private final TransactionRepository transactionRepository;
     private final AccountRepository accountRepository;
+    private final BudgetService budgetService;
 
     /**
      * Constructs a new AccountService with the required repositories and services.
@@ -43,7 +45,7 @@ public class AccountService {
      * @param accountRepository the repository for account data access
      */
     @Autowired
-    public AccountService(UserService userService, TransactionService transactionService, SavingsGoalService savingsGoalService, ExchangeRateService exchangeRateService, ObligationService obligationService, TransactionRepository transactionRepository, AccountRepository accountRepository) {
+    public AccountService(UserService userService, TransactionService transactionService, SavingsGoalService savingsGoalService, ExchangeRateService exchangeRateService, ObligationService obligationService, TransactionRepository transactionRepository, AccountRepository accountRepository, BudgetService budgetService) {
         this.userService = userService;
         this.transactionService = transactionService;
         this.savingsGoalService = savingsGoalService;
@@ -51,13 +53,20 @@ public class AccountService {
         this.obligationService = obligationService;
         this.transactionRepository = transactionRepository;
         this.accountRepository = accountRepository;
+        this.budgetService = budgetService;
+    }
+
+    public AccountEntity createAccount(String username) {
+        AccountEntity userAccount = new AccountEntity(username, 0.0, "USER");
+        AccountEntity newUserAccount = accountRepository.save(userAccount);
+        accountRepository.flush();
+        budgetService.createDefaultBudgets(userAccount);
+
+        return newUserAccount;
     }
 
     @Transactional
     public ResponseEntity<IndexDTO> getMainAccountInformation(Jwt jwt) {
-
-        String username = jwt.getClaimAsString("preferred_username");
-        boolean isNew = !userService.existsUserByUsername(username);
         long id = userService.getUserAccountId(jwt);
 
         double saldo = userService.getUserSaldo(id);
@@ -74,7 +83,7 @@ public class AccountService {
         List<LastTransactionsDTO> lastTransactions = transactionService.findLatestTransactions(id);
 
         IndexDTO response = new IndexDTO(saldo, euroSaldo, usdSaldo, weeklyExpenses, meanOfWeeklyExpenses, weeklyChange,
-                topCategories, savingsBalance, savingsBalanceEuro, nearestObligations, lastTransactions, isNew);
+                topCategories, savingsBalance, savingsBalanceEuro, nearestObligations, lastTransactions);
 
         return ResponseEntity.ok(response);
     }
@@ -106,9 +115,9 @@ public class AccountService {
 
     @Transactional
     public ResponseEntity<SaldoDTO> setFirstSaldo(Jwt jwt, SaldoDTO saldo) {
-
         long id = userService.getUserAccountId(jwt);
-        AccountEntity userAccount = userService.findUserById(id).get();
+        AccountEntity userAccount = accountRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Account not found"));
         userAccount.setSaldo(saldo.getSaldoAmount());
         accountRepository.save(userAccount);
 

@@ -16,7 +16,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 @Service
 @Transactional
 public class UserService {
-    private final AccountRepository userRepository;
+    private final AccountRepository accountRepository;
     private BudgetService budgetService;
 
     /**
@@ -26,7 +26,7 @@ public class UserService {
      */
     @Autowired
     public UserService(AccountRepository userRepository) {
-        this.userRepository = userRepository;
+        this.accountRepository = userRepository;
     }
 
     /**
@@ -39,38 +39,22 @@ public class UserService {
         this.budgetService = budgetService;
     }
 
-    private AccountEntity getOrCreateUserAccount(String username){
-        return userRepository.findByUsername(username).orElseGet(()-> {
-            AccountEntity userAccount = new AccountEntity(username, 0.0, "USER");
-            AccountEntity newUserAccount = userRepository.save(userAccount);
-            userRepository.flush();
-
-            budgetService.createDefaultBudgets(userAccount);
-
-            return newUserAccount;
-        });
-    }
-
     public long getUserAccountId(Jwt jwt){
-        String username = jwt.getClaimAsString("preferred_username");
-        AccountEntity userAccount = getOrCreateUserAccount(username);
-
-        if(userAccount == null){
-            throw new EntityNotFoundException("User entity not found.");
-        }
-
+        String username = jwt.getSubject();
+        AccountEntity userAccount = accountRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
         return userAccount.getId();
     }
 
     public Double getUserSaldo(long id){
-        return userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User entity not found")).getSaldo();
+        return accountRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("User not found")).getSaldo();
     }
 
     public Optional<AccountEntity> findUserById(long id) {
-        return userRepository.findById(id);
+        return accountRepository.findById(id);
     }
 
     public boolean existsUserByUsername(String username) {
-        return userRepository.existsByUsername(username);
+        return accountRepository.existsByUsername(username);
     }
 }

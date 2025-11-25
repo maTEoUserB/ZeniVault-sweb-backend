@@ -6,16 +6,11 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 import pl.finances.finances_app.dto.AllObligationsDTO;
-import pl.finances.finances_app.dto.NearestObligationsDTO;
-import pl.finances.finances_app.dto.requestsAndResponsesDto.BudgetDTO;
-import pl.finances.finances_app.dto.requestsAndResponsesDto.CreateBudgetDTO;
 import pl.finances.finances_app.dto.requestsAndResponsesDto.CreateObligationDTO;
 import pl.finances.finances_app.dto.requestsAndResponsesDto.ObligationDTO;
 import pl.finances.finances_app.services.ObligationService;
 
-import java.util.List;
 
 /**
  * REST controller for managing obligations.

@@ -8,13 +8,10 @@ import pl.finances.finances_app.dto.DailyExpensesDTO;
 import pl.finances.finances_app.dto.LastTransactionsDTO;
 import pl.finances.finances_app.dto.CategorySummaryDTO;
 import pl.finances.finances_app.dto.projection.TransactionProjection;
-import pl.finances.finances_app.dto.requestsAndResponsesDto.TransactionDTO;
 import pl.finances.finances_app.repositories.entities.TransactionEntity;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Repository

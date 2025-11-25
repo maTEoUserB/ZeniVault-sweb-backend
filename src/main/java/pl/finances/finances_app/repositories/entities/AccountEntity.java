@@ -2,7 +2,6 @@ package pl.finances.finances_app.repositories.entities;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -60,6 +59,9 @@ public class AccountEntity {
     private Set<SavingsGoalEntity> savingsGoals;
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "userAccount")
     private Set<BudgetEntity> budgets;
+
+    @OneToOne(mappedBy = "account")
+    UserEntity user;
 
     public AccountEntity(@NotNull String username,@NotNull double saldo, @NotNull String role) {
         this.username = username;
