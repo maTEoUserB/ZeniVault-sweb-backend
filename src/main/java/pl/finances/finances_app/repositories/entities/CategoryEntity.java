@@ -44,7 +44,6 @@ public class CategoryEntity {
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "category")
     private Set<ObligationEntity> obligations;
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "category")
-//    @OneToOne(mappedBy = "category", cascade = CascadeType.ALL)
     private Set<BudgetEntity> budget;
 
     public CategoryEntity(@NotNull String categoryName, @NotNull String typeForCategory) {
